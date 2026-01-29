@@ -1,6 +1,34 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.Design;
+using System.Web;
+using System.Xml.Linq;
 internal class BankApp
 {
+    // Instance variables
+    private string id;
+    private string Name;
+    private string AccountNumber;
+
+    // Static list to store customers
+    private static List<BankApp> customers = new List<BankApp>();
+
+    // Default constructor
+    public BankApp()
+    {
+        id = "";
+        Name = "";
+        AccountNumber = "";
+    }
+
+    // Parameterized constructor (constructor overloading)
+    public BankApp(string id, string name, string accountNumber)
+    {
+        this.id = id;
+        this.Name = name;
+        this.AccountNumber = accountNumber;
+    }
+
     public static void BankApplication()
     {
         //displaying the title
@@ -63,6 +91,7 @@ internal class BankApp
         Console.ReadKey();
 
     }
+
     static void CustomersMenu()
     {
         int customerMenuChoice = -1;
@@ -80,8 +109,93 @@ internal class BankApp
             Console.Write("Enter Choice: ");
             customerMenuChoice = int.Parse(Console.ReadLine());
 
+            switch (customerMenuChoice)
+            {
+                case 1://add customer
+                    AddCustomer();
+                    break;
+                case 2://delete customer
+                    DeleteCustomer();
+                    break;
+                case 3://update customer
+                    //UpdateCustomer();
+                    break;
+                case 4://view customer
+                    ViewCustomer();
+                    break;
+                default:
+                    Console.WriteLine("Going Back! ");
+                    break;
+
+            }
+
         } while (customerMenuChoice != 0);
     }
+
+    static void AddCustomer()
+    {
+        Console.Write("Enter the ID:- ");
+        string id = Console.ReadLine();
+        Console.Write("Enter Name:- ");
+        string name = Console.ReadLine();
+        Console.Write("Enter Account Number: -");
+        string accountNumber = Console.ReadLine();
+
+        
+        BankApp customer = new BankApp(id, name, accountNumber);
+        customers.Add(customer);
+        Console.WriteLine("Customer Added Successfully!");
+    }
+
+    // Method overloading  AddCustomer with parameters
+    private static void AddCustomer(string id, string name, string accountNumber)
+    {
+        BankApp customer = new BankApp(id, name, accountNumber);
+        customers.Add(customer);
+        Console.WriteLine("Customer Added Successfully!");
+    }
+    static void DeleteCustomer()
+    {
+        Console.Write("Enter Customer ID to delete: ");
+        string id = Console.ReadLine();
+
+        bool found = false;
+
+        for (int i = 0; i < customers.Count; i++)
+        {
+            if (customers[i].id == id)
+            {
+                customers.RemoveAt(i);
+                Console.WriteLine("Customer Deleted Successfully!");
+                found = true;
+                break;
+            }
+            if (!found)
+            {
+                Console.WriteLine("Customer not found!");
+            }
+        }
+    }
+    private static void ViewCustomer()
+    {
+        Console.WriteLine("\n::: Customer List :::");
+
+        if (customers.Count == 0)
+        {
+            Console.WriteLine("No customers found!");
+            return;
+        }
+
+        for (int i = 0; i < customers.Count; i++)
+        {
+            Console.WriteLine("ID: " + customers[i].id);
+            Console.WriteLine("Name: " + customers[i].Name);
+            Console.WriteLine("Account Number: " + customers[i].AccountNumber);
+            Console.WriteLine("---------------------------");
+        }
+
+    }
+
     static void AccountsMenu()
     {
         int accountMenuChoice = -1;
