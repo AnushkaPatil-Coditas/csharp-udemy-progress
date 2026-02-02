@@ -5,10 +5,14 @@ using System.Web;
 using System.Xml.Linq;
 internal class BankApp
 {
-    // Instance variables
-    private string id;
-    private string Name;
-    private string AccountNumber;
+    // Auto-implemented property
+    public string Id { get; set; }
+
+    // Auto-property with private setter readonly allowed outside
+    public string Name { get; private set; }
+
+    // Read-only property to not allow any modifications
+    public string AccountNumber { get; }
 
     // Static list to store customers
     private static List<BankApp> customers = new List<BankApp>();
@@ -16,7 +20,7 @@ internal class BankApp
     // Default constructor
     public BankApp()
     {
-        id = "";
+        Id = "";
         Name = "";
         AccountNumber = "";
     }
@@ -24,7 +28,7 @@ internal class BankApp
     // Parameterized constructor (constructor overloading)
     public BankApp(string id, string name, string accountNumber)
     {
-        this.id = id;
+        this.Id = id;
         this.Name = name;
         this.AccountNumber = accountNumber;
     }
@@ -44,6 +48,19 @@ internal class BankApp
             Console.WriteLine("Password: ");
             password = Console.ReadLine();
         }
+
+        ATM atm = new ATM();
+        atm.Pin = 1234;
+
+        Console.Write("Enter ATM PIN: ");
+        int enteredPin = int.Parse(Console.ReadLine());
+
+        if (!atm.ValidatePin(enteredPin))
+        {
+            Console.WriteLine("Invalid PIN");
+            return;
+        }
+
         //check username and password
         int choice = -1;
         if (username == "system" && password == "manager")
@@ -118,7 +135,7 @@ internal class BankApp
                     DeleteCustomer();
                     break;
                 case 3://update customer
-                    //UpdateCustomer();
+                    UpdateCustomer();
                     break;
                 case 4://view customer
                     ViewCustomer();
@@ -163,7 +180,7 @@ internal class BankApp
 
         for (int i = 0; i < customers.Count; i++)
         {
-            if (customers[i].id == id)
+            if (customers[i].Id == id)
             {
                 customers.RemoveAt(i);
                 Console.WriteLine("Customer Deleted Successfully!");
@@ -188,13 +205,37 @@ internal class BankApp
 
         for (int i = 0; i < customers.Count; i++)
         {
-            Console.WriteLine("ID: " + customers[i].id);
+            Console.WriteLine("ID: " + customers[i].Id);
             Console.WriteLine("Name: " + customers[i].Name);
             Console.WriteLine("Account Number: " + customers[i].AccountNumber);
             Console.WriteLine("---------------------------");
         }
 
     }
+
+    private static void UpdateCustomer()
+    {
+        Console.Write("Enter Customer ID to update: ");
+        string id = Console.ReadLine();
+
+        for (int i = 0; i < customers.Count; i++)
+        {
+            if (customers[i].Id == id)
+            {
+                Console.Write("Enter new name: ");
+                string newName = Console.ReadLine();
+
+                // Updating Name (allowed) 
+                customers[i].Name = newName;
+
+                Console.WriteLine("Customer updated successfully!");
+                return;
+            }
+        }
+
+        Console.WriteLine("Customer not found!");
+    }
+       
 
     static void AccountsMenu()
     {

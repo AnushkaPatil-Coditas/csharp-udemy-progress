@@ -44,6 +44,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assignments.cs" />
+    <Compile Include="Atm.cs" />
     <Compile Include="BankApp.cs" />
     <Compile Include="Basics.cs" />
     <Compile Include="Program.cs" />
