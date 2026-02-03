@@ -5,34 +5,7 @@ using System.Web;
 using System.Xml.Linq;
 internal class BankApp
 {
-    // Auto-implemented property
-    public string Id { get; set; }
-
-    // Auto-property with private setter readonly allowed outside
-    public string Name { get; private set; }
-
-    // Read-only property to not allow any modifications
-    public string AccountNumber { get; }
-
-    // Static list to store customers
-    private static List<BankApp> customers = new List<BankApp>();
-
-    // Default constructor
-    public BankApp()
-    {
-        Id = "";
-        Name = "";
-        AccountNumber = "";
-    }
-
-    // Parameterized constructor (constructor overloading)
-    public BankApp(string id, string name, string accountNumber)
-    {
-        this.Id = id;
-        this.Name = name;
-        this.AccountNumber = accountNumber;
-    }
-
+       
     public static void BankApplication()
     {
         //displaying the title
@@ -151,18 +124,22 @@ internal class BankApp
 
     static void AddCustomer()
     {
-        Console.Write("Enter the ID:- ");
+        Console.Write("Enter the ID: ");
         string id = Console.ReadLine();
-        Console.Write("Enter Name:- ");
-        string name = Console.ReadLine();
-        Console.Write("Enter Account Number: -");
-        string accountNumber = Console.ReadLine();
 
-        
-        BankApp customer = new BankApp(id, name, accountNumber);
-        customers.Add(customer);
+        Console.Write("Enter Name: ");
+        string name = Console.ReadLine();
+
+        Console.Write("Enter Account Number: ");
+        string accNo = Console.ReadLine();
+
+        Account account = new SavingsAccount(accNo);
+        Customer customer = new Customer(id, name, account);
+
+        customer.Add(customer);
         Console.WriteLine("Customer Added Successfully!");
     }
+
 
     // Method overloading  AddCustomer with parameters
     private static void AddCustomer(string id, string name, string accountNumber)
