@@ -1,198 +1,155 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.Design;
-using System.Web;
-using System.Xml.Linq;
-internal class BankApp
+
+internal static class BankApp
 {
-       
-    public static void BankApplication()
+    private static List<Customer> customers = new List<Customer>();
+
+    public static void Start()
     {
-        //displaying the title
-        Console.WriteLine("*****************KOTAK BANK*******************");
-        Console.WriteLine("LogIN Page::");
-        //declaring variables to store username and password
-        string username = null, password = null;
-        Console.WriteLine("Username: ");
-        username = Console.ReadLine();
-        //accept pass only when user name is given
-        if (username != null)
-        {
-            Console.WriteLine("Password: ");
-            password = Console.ReadLine();
-        }
+        Console.WriteLine("***** KOTAK BANK *****");
+
+        Console.Write("Username: ");
+        string username = Console.ReadLine();
+
+        Console.Write("Password: ");
+        string password = Console.ReadLine();
 
         ATM atm = new ATM();
         atm.Pin = 1234;
 
         Console.Write("Enter ATM PIN: ");
-        int enteredPin = int.Parse(Console.ReadLine());
+        int pin = int.Parse(Console.ReadLine());
 
-        if (!atm.ValidatePin(enteredPin))
+        if (!atm.ValidatePin(pin))
         {
             Console.WriteLine("Invalid PIN");
             return;
         }
 
-        //check username and password
-        int choice = -1;
-        if (username == "system" && password == "manager")
+        if (username != "System" || password != "Manager")
         {
-            do
-            {
-                Console.WriteLine("\n ::: Main menu :::");
-                Console.WriteLine("1.Customers");
-                Console.WriteLine("2.Accounts");
-                Console.WriteLine("3.Funds Transfer");
-                Console.WriteLine("4.Funds Transfer Statement");
-                Console.WriteLine("5.Account statement");
-                Console.WriteLine("0.Exit");
-                Console.Write("Enter choice: ");
-
-                choice = int.Parse(Console.ReadLine());
-                switch (choice)
-                {
-                    case 1://Display customers menu
-                        CustomersMenu();
-                        break;
-                    case 2://display accounts menu
-                        AccountsMenu();
-                        break;
-                    case 3://display funds transfer menu
-                        break;
-                    case 4://display funds transfer statemet
-                        break;
-                    case 5://display account statment menu
-                        break;
-                    default:
-                        break;
-
-                }
-
-            } while (choice != 0);
-
+            Console.WriteLine("Invalid credentials");
+            return;
         }
-        else
-        {
-            Console.WriteLine("Invalid username or password");
-        }
-        //Exit
-        Console.WriteLine("Thank you! Visit Again");
-        Console.ReadKey();
 
+        MainMenu();
     }
 
-    static void CustomersMenu()
+    private static void MainMenu()
     {
-        int customerMenuChoice = -1;
+        int choice;
         do
         {
-            //printig cust menu
-            Console.WriteLine("\n:::Customers Menu:::");
-            Console.WriteLine("1. Add Customer");
-            Console.WriteLine("2. Delete Customer");
-            Console.WriteLine("3. Update Customer");
-            Console.WriteLine("4. View Customer");
-            Console.WriteLine("0. Back to main Menu");
+            Console.WriteLine("\n1. Customers");
+            Console.WriteLine("2. Accounts");
+            Console.WriteLine("0. Exit");
+            Console.Write("Enter choice: ");
 
-            //accepting the customer's choice
-            Console.Write("Enter Choice: ");
-            customerMenuChoice = int.Parse(Console.ReadLine());
+            choice = int.Parse(Console.ReadLine());
 
-            switch (customerMenuChoice)
+            switch (choice)
             {
-                case 1://add customer
+                case 1:
+                    CustomersMenu();
+                    break;
+                case 2:
+                    AccountsMenu();
+                    break;
+                default:Console.WriteLine("Invalid Choice");
+                    break;
+            }
+
+        } while (choice != 0);
+    }
+
+    // ---------------- CUSTOMERS ----------------
+
+    private static void CustomersMenu()
+    {
+        int choice;
+        do
+        {
+            Console.WriteLine("\nCustomers Menu");
+            Console.WriteLine("1. Add Customer");
+            Console.WriteLine("2. View Customers");
+            Console.WriteLine("3. Update Customer");
+            Console.WriteLine("4. Delete Customer");
+            Console.WriteLine("0. Back");
+            Console.Write("Enter choice: ");
+
+            choice = int.Parse(Console.ReadLine());
+
+            switch (choice)
+            {
+                case 1:
                     AddCustomer();
                     break;
-                case 2://delete customer
-                    DeleteCustomer();
+                case 2:
+                    ViewCustomers();
                     break;
-                case 3://update customer
+                case 3:
                     UpdateCustomer();
                     break;
-                case 4://view customer
-                    ViewCustomer();
+                case 4:
+                    DeleteCustomer();
                     break;
                 default:
-                    Console.WriteLine("Going Back! ");
+                    Console.WriteLine("Invalid Choice");
                     break;
-
             }
 
-        } while (customerMenuChoice != 0);
+        } while (choice != 0);
     }
 
-    static void AddCustomer()
+    private static void AddCustomer()
     {
-        Console.Write("Enter the ID: ");
+        Console.Write("Customer ID: ");
         string id = Console.ReadLine();
 
-        Console.Write("Enter Name: ");
+        Console.Write("Name: ");
         string name = Console.ReadLine();
 
-        Console.Write("Enter Account Number: ");
+        Console.Write("Account Number: ");
         string accNo = Console.ReadLine();
 
-        Account account = new SavingsAccount(accNo);
-        Customer customer = new Customer(id, name, account);
+        Console.WriteLine("Choose Account Type");
+        Console.WriteLine("1. Savings (Debit Enabled)");
+        Console.WriteLine("2. Savings (Non-Debit)");
+        Console.WriteLine("3. Fixed Account");
 
-        customer.Add(customer);
-        Console.WriteLine("Customer Added Successfully!");
+        int type = int.Parse(Console.ReadLine());
+        Account account;
+
+        if (type == 1)
+            account = new DebitSavingsAccount(accNo, 0);
+        else if (type == 2)
+            account = new NonDebitSavingsAccount(accNo, 0);
+        else
+            account = new FixedAccount(accNo, 0);
+
+        customers.Add(new Customer(id, name, account));
+        Console.WriteLine("Customer added successfully.");
     }
 
-
-    // Method overloading  AddCustomer with parameters
-    private static void AddCustomer(string id, string name, string accountNumber)
+    private static void ViewCustomers()
     {
-        BankApp customer = new BankApp(id, name, accountNumber);
-        customers.Add(customer);
-        Console.WriteLine("Customer Added Successfully!");
-    }
-    static void DeleteCustomer()
-    {
-        Console.Write("Enter Customer ID to delete: ");
-        string id = Console.ReadLine();
-
-        bool found = false;
-
-        for (int i = 0; i < customers.Count; i++)
-        {
-            if (customers[i].Id == id)
-            {
-                customers.RemoveAt(i);
-                Console.WriteLine("Customer Deleted Successfully!");
-                found = true;
-                break;
-            }
-            if (!found)
-            {
-                Console.WriteLine("Customer not found!");
-            }
-        }
-    }
-    private static void ViewCustomer()
-    {
-        Console.WriteLine("\n::: Customer List :::");
-
         if (customers.Count == 0)
         {
-            Console.WriteLine("No customers found!");
+            Console.WriteLine("No customers found.");
             return;
         }
 
         for (int i = 0; i < customers.Count; i++)
         {
-            Console.WriteLine("ID: " + customers[i].Id);
-            Console.WriteLine("Name: " + customers[i].Name);
-            Console.WriteLine("Account Number: " + customers[i].AccountNumber);
-            Console.WriteLine("---------------------------");
+            customers[i].Display();
+            Console.WriteLine("-------------------");
         }
-
     }
 
     private static void UpdateCustomer()
     {
-        Console.Write("Enter Customer ID to update: ");
+        Console.Write("Enter Customer ID: ");
         string id = Console.ReadLine();
 
         for (int i = 0; i < customers.Count; i++)
@@ -200,37 +157,86 @@ internal class BankApp
             if (customers[i].Id == id)
             {
                 Console.Write("Enter new name: ");
-                string newName = Console.ReadLine();
-
-                // Updating Name (allowed) 
-                customers[i].Name = newName;
-
-                Console.WriteLine("Customer updated successfully!");
+                customers[i].UpdateName(Console.ReadLine());
+                Console.WriteLine("Customer updated.");
                 return;
             }
         }
 
-        Console.WriteLine("Customer not found!");
+        Console.WriteLine("Customer not found.");
     }
-       
 
-    static void AccountsMenu()
+    private static void DeleteCustomer()
     {
-        int accountMenuChoice = -1;
+        Console.Write("Enter Customer ID: ");
+        string id = Console.ReadLine();
+
+        for (int i = 0; i < customers.Count; i++)
+        {
+            if (customers[i].Id == id)
+            {
+                customers.RemoveAt(i);
+                Console.WriteLine("Customer deleted.");
+                return;
+            }
+        }
+
+        Console.WriteLine("Customer not found.");
+    }
+
+    // ---------------- ACCOUNTS ----------------
+
+    private static void AccountsMenu()
+    {
+        Console.Write("Enter Customer ID: ");
+        string id = Console.ReadLine();
+
+        Customer customer = null;
+
+        for (int i = 0; i < customers.Count; i++)
+        {
+            if (customers[i].Id == id)
+            {
+                customer = customers[i];
+                break;
+            }
+        }
+
+        if (customer == null)
+        {
+            Console.WriteLine("Customer not found.");
+            return;
+        }
+
+        int choice;
         do
         {
-            //printig cust menu
-            Console.WriteLine("\n:::Accounts Menu:::");
-            Console.WriteLine("1. Add Accounts");
-            Console.WriteLine("2. Delete Accounts");
-            Console.WriteLine("3. Update Accounts");
-            Console.WriteLine("4. View Accounts");
-            Console.WriteLine("0. Back to main Menu");
+            Console.WriteLine("\nAccounts Menu");
+            Console.WriteLine("1. View Account");
+            Console.WriteLine("2. Deposit");
+            Console.WriteLine("3. Withdraw");
+            Console.WriteLine("0. Back");
+            Console.Write("Enter choice: ");
 
-            //accepting the customer's choice
-            Console.Write("Enter Choice: ");
-            accountMenuChoice = int.Parse(Console.ReadLine());
+            choice = int.Parse(Console.ReadLine());
 
-        } while (accountMenuChoice != 0);
+            switch (choice)
+            {
+                case 1:
+                    customer.Account.Display();
+                    break;
+
+                case 2:
+                    Console.Write("Enter amount: ");
+                    customer.Account.Deposit(double.Parse(Console.ReadLine()));
+                    break;
+
+                case 3:
+                    Console.Write("Enter amount: ");
+                    customer.Account.Withdraw(double.Parse(Console.ReadLine()));
+                    break;
+            }
+
+        } while (choice != 0);
     }
 }

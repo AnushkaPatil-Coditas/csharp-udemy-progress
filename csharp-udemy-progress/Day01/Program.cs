@@ -34,7 +34,7 @@ class Program
                     Assignments.Menu();
                     break;             
                 case 3:
-                    BankApp.BankApplication();
+                    BankApp.Start();
                     break;
                 default:
                     Console.WriteLine("Invalid option, Thank you!");
